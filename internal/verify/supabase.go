@@ -38,9 +38,16 @@ func supabasePrelude(listing string) (string, []string) {
 			}
 		}
 	}
-	if !listed(listing, "SCHEMA", "-", "auth") {
-		sql.WriteString("CREATE SCHEMA auth;\n")
+	missingUsers := "Supabase compatibility: the dump has no auth.users table. Foreign keys to auth.users fail on restore unless the dump includes the auth schema (pg_dump -n public -n auth)."
+	if listed(listing, "SCHEMA", "-", "auth") {
+		// The dump brings its own auth schema; objects cannot be added to it
+		// before pg_restore creates it.
+		if !listed(listing, "TABLE", "auth", "users") {
+			warnings = append(warnings, missingUsers)
+		}
+		return sql.String(), warnings
 	}
+	sql.WriteString("CREATE SCHEMA auth;\n")
 	// Outside a request there are no JWT claims, so these return NULL, as they
 	// do for a direct database connection on Supabase.
 	functions := []struct{ name, body string }{
@@ -56,7 +63,7 @@ func supabasePrelude(listing string) (string, []string) {
 	}
 	if !listed(listing, "TABLE", "auth", "users") {
 		sql.WriteString("CREATE TABLE auth.users (id uuid PRIMARY KEY);\n")
-		warnings = append(warnings, "Supabase compatibility: the dump has no auth.users table, so an empty one was created. Foreign keys to auth.users fail on restore unless the dump includes the auth schema (pg_dump -n public -n auth).")
+		warnings = append(warnings, missingUsers)
 	}
 	return sql.String(), warnings
 }

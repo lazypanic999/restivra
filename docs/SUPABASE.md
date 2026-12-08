@@ -14,9 +14,9 @@ throwaway database:
   `supabase_admin`, `supabase_auth_admin`, `supabase_storage_admin` and
   `dashboard_user`, without login;
 - the `extensions` schema with `pgcrypto` and `uuid-ossp`;
-- the `auth` schema and `auth.uid()`, `auth.role()`, `auth.email()` and
-  `auth.jwt()`, which return NULL as they do outside an API request;
-- an empty `auth.users (id uuid)` table, only when the dump has none.
+- when the dump has no `auth` schema of its own: the schema, `auth.uid()`,
+  `auth.role()`, `auth.email()` and `auth.jwt()`, which return NULL as they do
+  outside an API request, and an empty `auth.users (id uuid)` table.
 
 It reads the archive's table of contents first and skips anything the dump
 creates itself.

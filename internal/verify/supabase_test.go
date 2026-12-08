@@ -35,6 +35,18 @@ func TestSupabasePreludeCreatesOnlyWhatTheDumpLacks(t *testing.T) {
 	if !strings.Contains(sql, "CREATE SCHEMA auth;") || !strings.Contains(sql, "CREATE FUNCTION auth.role()") {
 		t.Fatalf("prelude should still create what is missing:\n%s", sql)
 	}
+	ownAuth := withUsers + "6; 2615 16380 SCHEMA - auth supabase_admin\n"
+	sql, warnings = supabasePrelude(ownAuth)
+	if strings.Contains(sql, "auth.") || len(warnings) != 0 {
+		t.Fatalf("a dump with its own auth schema must not get auth objects first:\n%s %q", sql, warnings)
+	}
+	if !strings.Contains(sql, "'authenticated'") {
+		t.Fatal("roles are still needed")
+	}
+	_, warnings = supabasePrelude(strings.Replace(ownAuth, "TABLE auth users", "TABLE auth sessions", 1))
+	if len(warnings) != 1 {
+		t.Fatal("an auth schema without users should still warn")
+	}
 	// A table that merely starts with "users" is not auth.users.
 	if listed("1; 1259 1 TABLE auth users_archive x", "TABLE", "auth", "users") {
 		t.Fatal("prefix match accepted")
