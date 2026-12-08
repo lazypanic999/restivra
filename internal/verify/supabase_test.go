@@ -13,6 +13,12 @@ func TestSupabasePreludeCreatesOnlyWhatTheDumpLacks(t *testing.T) {
 		"301; 1259 17001 TABLE public profiles postgres",
 	}, "\n")
 	sql, warnings := supabasePrelude(publicOnly)
+	if !strings.Contains(sql, "DROP SCHEMA public;") {
+		t.Fatal("a dump that creates public needs the empty schema dropped first")
+	}
+	if strings.Contains(supabaseSQL(t, "1; 1259 1 TABLE public x y"), "DROP SCHEMA") {
+		t.Fatal("public dropped although the dump does not create it")
+	}
 	for _, want := range []string{"'authenticated'", "CREATE SCHEMA extensions;", `CREATE EXTENSION "pgcrypto" WITH SCHEMA extensions;`, "CREATE SCHEMA auth;", "CREATE FUNCTION auth.uid()", "CREATE FUNCTION auth.jwt()", "CREATE TABLE auth.users (id uuid PRIMARY KEY);"} {
 		if !strings.Contains(sql, want) {
 			t.Fatalf("prelude lacks %q:\n%s", want, sql)
@@ -100,4 +106,10 @@ func TestSupabaseModeRunsPreludeBeforeRestore(t *testing.T) {
 			t.Fatalf("mode %q: %+v", mode, report)
 		}
 	}
+}
+
+func supabaseSQL(t *testing.T, listing string) string {
+	t.Helper()
+	sql, _ := supabasePrelude(listing)
+	return sql
 }

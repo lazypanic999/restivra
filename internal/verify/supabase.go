@@ -30,6 +30,11 @@ func supabasePrelude(listing string) (string, []string) {
 	sql.WriteString(strings.Join(supabaseRoles, "','"))
 	sql.WriteString("'] LOOP IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = r) THEN EXECUTE format('CREATE ROLE %I NOLOGIN NOINHERIT', r); END IF; END LOOP; END $restivra$;\n")
 	sql.WriteString("ALTER ROLE service_role BYPASSRLS;\n")
+	if listed(listing, "SCHEMA", "-", "public") {
+		// pg_dump -n public writes CREATE SCHEMA public. The new database's
+		// public schema is still empty, so it is dropped for the dump to create.
+		sql.WriteString("DROP SCHEMA public;\n")
+	}
 	if !listed(listing, "SCHEMA", "-", "extensions") {
 		sql.WriteString("CREATE SCHEMA extensions;\n")
 		for _, extension := range []string{"pgcrypto", "uuid-ossp"} {
