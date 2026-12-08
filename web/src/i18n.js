@@ -329,6 +329,11 @@ export const messages = {
   projectName: ["Project name", "Proje adı"],
   namePlaceholder: ["e.g. Northwind storefront", "Örn. Kuzey mağaza"],
   backupPattern: ["Backup file or pattern", "Yedek dosyası veya eşleşmesi"],
+  databaseKind: ["Database", "Veritabanı"],
+  databasePlain: ["PostgreSQL", "PostgreSQL"],
+  databaseSupabase: ["Supabase", "Supabase"],
+  databasePlainHint: ["The dump is restored into a plain postgres:17 database.", "Dump düz bir postgres:17 veritabanına geri yüklenir."],
+  databaseSupabaseHint: ["Before the restore, Supabase roles, auth.uid() and the extensions schema are created. Dump with pg_dump -Fc -n public -n auth. Checks can read rows behind RLS.", "Geri yüklemeden önce Supabase rolleri, auth.uid() ve extensions şeması kurulur. Dump'ı pg_dump -Fc -n public -n auth ile al. Kontroller RLS arkasındaki satırları okuyabilir."],
   patternHint: [
     "Relative to the backup root. If several files match, the newest modification time wins.",
     "Yedek köküne göre bağıl yol. Birden fazla eşleşmede en yeni değiştirilme zamanı seçilir.",

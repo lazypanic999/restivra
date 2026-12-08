@@ -1185,6 +1185,26 @@ function ProjectForm({ project, sourceProfiles, onClose, onSave, onArchive }) {
             </small>
           </label>
           <p className="format-note">{t("supportedFormat")}</p>
+          <label className="field">
+            {t("databaseKind")}
+            <select
+              aria-label={t("databaseKind")}
+              value={value.config.compatibility || ""}
+              onChange={(event) =>
+                config("compatibility", event.target.value || undefined)
+              }
+            >
+              <option value="">{t("databasePlain")}</option>
+              <option value="supabase">{t("databaseSupabase")}</option>
+            </select>
+            <small>
+              {t(
+                value.config.compatibility === "supabase"
+                  ? "databaseSupabaseHint"
+                  : "databasePlainHint",
+              )}
+            </small>
+          </label>
           <fieldset>
             <legend>{t("scheduling")}</legend>
             <p className="help-text">{t("schedulingHelp")}</p>

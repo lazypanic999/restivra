@@ -32,6 +32,7 @@ The video and all screenshots use synthetic demo projects. The [sign-in page](do
 - Search all retained runs with result/date filters, cursor pagination, shareable filter links and CSV exports.
 - Browse archived projects and restore their settings/history with scheduling disabled.
 - Search every active or archived project with cursor pages; the dashboard shows the newest projects and complete totals.
+- [Supabase mode](docs/SUPABASE.md): restores `public` and `auth` from a Supabase project, with its roles, `auth.uid()` and `extensions` schema prepared first.
 - Read existing archives from local files or an S3-compatible bucket, with worker-only private credentials, bounded conditional downloads and source evidence.
 - Printable English/Turkish evidence reports, optional name redaction and browser-assisted PDF saving.
 - [Editable SQL templates](docs/CHECK-TEMPLATES.md) for existence, minimum rows, recent data and required columns.
@@ -104,7 +105,7 @@ For multiple matches, the newest file modification time wins; filename order bre
 SELECT EXISTS (SELECT 1 FROM public.customers)
 ```
 
-Checks return one non-null boolean from a single SELECT. Semicolons, comments and backslashes are deliberately unsupported. Queries use a restricted role in a read-only transaction with a 10-second statement timeout and a 2-second lock timeout. Row-level security is not bypassed.
+Checks return one non-null boolean from a single SELECT. Semicolons, comments and backslashes are deliberately unsupported. Queries use a restricted role in a read-only transaction with a 10-second statement timeout and a 2-second lock timeout. Row-level security is not bypassed, except in [Supabase mode](docs/SUPABASE.md), where every table has RLS.
 
 ### Synthetic demo
 

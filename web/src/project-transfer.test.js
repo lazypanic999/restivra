@@ -82,6 +82,9 @@ test("transfer rejects credentials, unknown versions and malformed shapes before
     (v) => {
       v.project.config.password = "private-sentinel";
     },
+    (v) => {
+      v.project.config.compatibility = "firebase";
+    },
   ]) {
     const candidate = structuredClone(valid);
     mutate(candidate);
@@ -114,4 +117,13 @@ test("local-only settings round-trip without introducing remote profiles", () =>
   assert.deepEqual(importProject(exportProject(source)).source, {
     kind: "local",
   });
+});
+
+test("Supabase compatibility travels with the settings and plain projects stay unchanged", () => {
+  const plain = JSON.parse(exportProject(fixture()));
+  assert.equal("compatibility" in plain.project.config, false);
+  const source = fixture();
+  source.config.compatibility = "supabase";
+  const imported = importProject(exportProject(source));
+  assert.equal(imported.config.compatibility, "supabase");
 });

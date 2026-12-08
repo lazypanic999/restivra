@@ -25,6 +25,9 @@ type Config struct {
 	MemoryMB       int     `json:"memory_mb"`
 	DataMB         int     `json:"data_mb"`
 	Checks         []Check `json:"checks"`
+	// Empty means a plain PostgreSQL restore; "supabase" adds the objects a
+	// Supabase project's own schemas expect before pg_restore runs.
+	Compatibility string `json:"compatibility,omitempty"`
 }
 
 func DefaultConfig() Config {
@@ -56,6 +59,9 @@ func (c Config) Validate() error {
 	}
 	if c.MemoryMB < c.DataMB+256 || c.MemoryMB > 16384 {
 		return errors.New("memory_mb must be at least data_mb + 256, and at most 16384")
+	}
+	if c.Compatibility != "" && c.Compatibility != CompatibilitySupabase {
+		return errors.New(`compatibility must be empty or "supabase"`)
 	}
 	if len(c.Checks) > 32 {
 		return errors.New("at most 32 checks are supported")
@@ -115,6 +121,7 @@ type Report struct {
 	FinishedAt       time.Time       `json:"finished_at"`
 	DurationMS       int64           `json:"duration_ms"`
 	Image            string          `json:"image"`
+	Compatibility    string          `json:"compatibility,omitempty"`
 	ImageID          string          `json:"image_id,omitempty"`
 	Backup           Backup          `json:"backup"`
 	RestoreStatus    string          `json:"restore_status"`
