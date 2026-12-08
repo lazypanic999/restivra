@@ -14,6 +14,7 @@ const configKeys = [
   "memory_mb",
   "data_mb",
   "checks",
+  "compatibility",
 ];
 
 function object(value, keys) {
@@ -45,7 +46,14 @@ function settings(value) {
   for (const key of ["profile", "bucket"])
     if (value.source[key] !== undefined) string(value.source[key], 100);
   object(value.config, configKeys);
-  for (const key of configKeys.filter((key) => key !== "checks"))
+  if (
+    value.config.compatibility !== undefined &&
+    value.config.compatibility !== "supabase"
+  )
+    throw Error("transferInvalid");
+  for (const key of configKeys.filter(
+    (key) => key !== "checks" && key !== "compatibility",
+  ))
     if (!Number.isSafeInteger(value.config[key]))
       throw Error("transferInvalid");
   if (!Array.isArray(value.config.checks) || value.config.checks.length > 32)

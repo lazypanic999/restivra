@@ -73,7 +73,7 @@ func compareRuns(current Job, baseline *Job) runComparison {
 	}
 	result.SourceChanged = current.Source != baseline.Source || current.BackupPattern != baseline.BackupPattern
 	x, y := current.Config, baseline.Config
-	result.LimitsChanged = x.TimeoutSeconds != y.TimeoutSeconds || x.MaxBackupBytes != y.MaxBackupBytes || x.MemoryMB != y.MemoryMB || x.DataMB != y.DataMB
+	result.LimitsChanged = x.TimeoutSeconds != y.TimeoutSeconds || x.MaxBackupBytes != y.MaxBackupBytes || x.MemoryMB != y.MemoryMB || x.DataMB != y.DataMB || x.Compatibility != y.Compatibility
 	result.ImageChanged = a.Image != old.Image || (a.ImageID != "" && old.ImageID != "" && a.ImageID != old.ImageID)
 	if a.ApplicationBuild != nil && old.ApplicationBuild != nil {
 		result.VerifierChanged = *a.ApplicationBuild != *old.ApplicationBuild

@@ -203,6 +203,15 @@ func (r Runner) Run(parent context.Context, source string, cfg Config) (report R
 	}
 	report.Stage = "restore"
 	report.RestoreStatus = "failed"
+	if cfg.Compatibility == CompatibilitySupabase {
+		report.Compatibility = CompatibilitySupabase
+		prelude, warnings := supabasePrelude(listing)
+		report.Warnings = append(report.Warnings, warnings...)
+		if _, err = r.Docker.Run(ctx, nil, "exec", name, "psql", "-X", "-qAt", "-U", "postgres", "-d", "verification", "-v", "ON_ERROR_STOP=1", "-c", prelude); err != nil {
+			fail("could not prepare Supabase compatibility objects before restore")
+			return
+		}
+	}
 	if _, err = r.Docker.Run(ctx, snapshot, "exec", "--interactive", name, "pg_restore", "--username=postgres", "--dbname=verification", "--no-owner", "--no-privileges", "--exit-on-error", "--no-password"); err != nil {
 		fail("pg_restore failed; archive may be corrupt, require unavailable extensions, or exceed resource limits")
 		var commandError *CommandError
@@ -223,8 +232,13 @@ func (r Runner) Run(parent context.Context, source string, cfg Config) (report R
 	}
 	if len(cfg.Checks) > 0 {
 		report.Stage = "checks"
-		_, err = r.Docker.Run(ctx, nil, "exec", name, "psql", "-X", "-qAt", "-U", "postgres", "-d", "verification", "-v", "ON_ERROR_STOP=1", "-c",
-			"CREATE ROLE restivra_verifier LOGIN; GRANT CONNECT ON DATABASE verification TO restivra_verifier; GRANT pg_read_all_data TO restivra_verifier; ALTER ROLE restivra_verifier SET default_transaction_read_only = on;")
+		role := "CREATE ROLE restivra_verifier LOGIN; GRANT CONNECT ON DATABASE verification TO restivra_verifier; GRANT pg_read_all_data TO restivra_verifier; ALTER ROLE restivra_verifier SET default_transaction_read_only = on;"
+		if cfg.Compatibility == CompatibilitySupabase {
+			// Supabase projects keep RLS on every table, and policies are written
+			// for JWT roles, so the read-only verifier would otherwise see no rows.
+			role += " ALTER ROLE restivra_verifier BYPASSRLS;"
+		}
+		_, err = r.Docker.Run(ctx, nil, "exec", name, "psql", "-X", "-qAt", "-U", "postgres", "-d", "verification", "-v", "ON_ERROR_STOP=1", "-c", role)
 		if err != nil {
 			fail("could not create restricted verification role")
 			return
